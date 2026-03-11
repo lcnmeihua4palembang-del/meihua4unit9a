@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <!-- cegah google translate, viewport untuk responsif -->
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Pemantapan Meihua unit 9A</title>
+    <!-- Google Font & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* reset & anti seleksi / copy */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(145deg, #f8f0fd 0%, #e0d9ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            touch-action: pan-y pinch-zoom;
+            position: relative;
+        }
+
+        /* canvas untuk confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 40px rgba(106, 78, 155, 0.25), 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 30px 35px;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+        }
+
+        /* header ala zootopia */
+        .zoo-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            background: #ffffffcc;
+            padding: 15px 25px;
+            border-radius: 200px;
+            box-shadow: 0 8px 0 #4a2b6e;
+            border: 2px solid #fff;
+        }
+
+        .zoo-header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6a4e9b, #b88acb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0 #ffffff90;
+        }
+
+        .zoo-header i {
+            font-size: 3.2rem;
+            color: #b2452c;
+            filter: drop-shadow(2px 4px 0 #f5c542);
+        }
+
+        /* bagian card */
+        .section {
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            border-radius: 48px 48px 30px 30px;
+            padding: 25px 30px;
+            margin-bottom: 35px;
+            border: 2px solid white;
+            box-shadow: 0 10px 0 #9b7bb5, 0 8px 20px #d3c0f0;
+        }
+
+        .section h2 {
+            display: inline-block;
+            background: #f5e6ff;
+            padding: 8px 30px;
+            border-radius: 40px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #3f2b5c;
+            margin-top: -48px;
+            margin-bottom: 25px;
+            border: 2px solid white;
+            box-shadow: 0 4px 0 #a185c2;
+        }
+
+        /* area kata (tombol) */
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 25px 0 20px;
+            padding: 15px;
+            background: #f1e9fc;
+            border-radius: 60px;
+            border: 2px dashed #b59bd4;
+        }
+
+        .word-btn {
+            background: linear-gradient(120deg, #ffffff, #f7f0ff);
+            border: 2px solid white;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #3d2458;
+            box-shadow: 0 5px 0 #aa93c6, 0 3px 12px rgba(128, 93, 179, 0.3);
+            cursor: pointer;
+            transition: 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+
+        .word-btn i {
+            color: #f09b4a;
+            font-size: 1.2rem;
+        }
+
+        .word-btn.selected {
+            background: #ffecaa;
+            border: 2px solid #f5b342;
+            transform: scale(0.97);
+            box-shadow: 0 2px 0 #b88633;
+        }
+
+        .word-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #aa93c6;
+        }
+
+        /* area slot bagian I (cocok kata) */
+        .matching-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px 25px;
+            background: #e8d7ffc9;
+            padding: 30px;
+            border-radius: 50px;
+            border: 2px solid white;
+        }
+
+        .matching-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            box-shadow: 0 4px 0 #c6afdf;
+            font-size: 1.2rem;
+        }
+
+        .matching-item .arti {
+            flex: 1;
+            font-weight: 600;
+            color: #3e2b4f;
+            background: #f2e2ff;
+            padding: 5px 15px;
+            border-radius: 30px;
+            border: 2px solid white;
+        }
+
+        .slot {
+            min-width: 110px;
+            background: #faf3ff;
+            border: 3px dashed #b191d6;
+            border-radius: 40px;
+            padding: 10px 15px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #3f1e6b;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: inset 0 2px 5px #d9c4f0;
+        }
+
+        .slot.filled {
+            background: #ffe3b0;
+            border: 3px solid #f5a63b;
+            box-shadow: 0 4px 0 #c57f1f;
+        }
+
+        /* cerita & dialog */
+        .story-text, .dialog-text {
+            background: #fcf3ff;
+            padding: 25px 30px;
+            border-radius: 50px;
+            border: 3px solid white;
+            box-shadow: 0 8px 0 #b298cf;
+            font-size: 1.3rem;
+            line-height: 2.2rem;
+            color: #2d1b3e;
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 100px;
+            background: #ffe5c4;
+            border: 3px dashed #dd9c4a;
+            border-radius: 30px;
+            padding: 5px 15px;
+            margin: 0 4px;
+            text-align: center;
+            font-weight: 700;
+            color: #4f2d14;
+            cursor: pointer;
+            vertical-align: middle;
+            box-shadow: inset 0 2px 5px #ffd49f;
+        }
+
+        .blank.filled {
+            background: #cfb0ff;
+            border: 3px solid #8f5fc7;
+            color: #1f0c35;
+        }
+
+        /* tombol periksa */
+        .check-btn {
+            background: #ffba7a;
+            border: none;
+            font-size: 2rem;
+            font-weight: 700;
+            padding: 18px 40px;
+            border-radius: 60px;
+            color: #3c1e4b;
+            border: 3px solid white;
+            box-shadow: 0 10px 0 #b25700, 0 6px 18px #cf7fcf;
+            cursor: pointer;
+            transition: 0.08s linear;
+            width: fit-content;
+            margin: 20px auto 10px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            user-select: none;
+        }
+
+        .check-btn:active {
+            transform: translateY(7px);
+            box-shadow: 0 3px 0 #b25700;
+        }
+
+        .check-btn i {
+            font-size: 2.2rem;
+            color: #ffec80;
+        }
+
+        /* feedback */
+        .feedback {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 15px;
+            background: #422c54;
+            color: #ffdb9d;
+            padding: 20px;
+            border-radius: 50px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        /* animasi untuk 真棒 */
+        .zhenbang {
+            display: inline-block;
+            font-size: 3rem;
+            margin-left: 15px;
+            background: gold;
+            color: #b02c2c;
+            padding: 5px 25px;
+            border-radius: 80px;
+            box-shadow: 0 0 20px #ffd966;
+            animation: pop 0.5s ease infinite alternate;
+        }
+
+        @keyframes pop {
+            from { transform: scale(1); text-shadow: 0 0 5px gold; }
+            to { transform: scale(1.2); text-shadow: 0 0 20px orange; }
+        }
+
+        footer {
+            text-align: center;
+            color: #4f3670;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 15px; }
+            .zoo-header h1 { font-size: 1.8rem; }
+            .matching-grid { grid-template-columns: 1fr; }
+            .word-btn { font-size: 1.1rem; padding: 10px 16px; }
+        }
+    </style>
+</head>
+<body translate="no" class="notranslate" oncontextmenu="return false;">
+    <!-- canvas untuk confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container" id="mainContainer">
+        <div class="zoo-header">
+            <i class="fas fa-fox"></i>
+            <i class="fas fa-rabbit"></i>
+            <h1>lcnpalembang-08994477998</h1>
+            <i class="fas fa-paw"></i>
+            <i class="fas fa-city"></i>
+        </div>
+
+        <!-- Bagian I : mencocokkan kata -->
+        <div class="section" id="bagian1">
+            <h2><i class="fas fa-puzzle-piece zoo-emoji"></i> Bagian I · Padankan</h2>
+            <div class="matching-grid" id="matching-grid"></div>
+            <div class="word-bank" id="wordBank1"></div>
+        </div>
+
+        <!-- Bagian II : cerita alien -->
+        <div class="section" id="bagian2">
+            <h2><i class="fas fa-ufo zoo-emoji"></i> Bagian II · Alien</h2>
+            <div class="story-text" id="story-text">
+                <p>你 <span class="blank" data-id="s2-1" data-answer="见"></span> 过外星人吗？我没见过。但是弟弟说他见过 <span class="blank" data-id="s2-2" data-answer="外星人"></span> 。弟弟说外星人长得跟我们 <span class="blank" data-id="s2-3" data-answer="一样"></span> 。他们个子很高，大大的头上有三只大大的眼睛；他们还有四只 <span class="blank" data-id="s2-4" data-answer="长长"></span> 的手和两只 <span class="blank" data-id="s2-5" data-answer="短短"></span> 的脚。弟弟说外星人对他很好。但是当弟弟跟外星人 <span class="blank" data-id="s2-6" data-answer="聊天儿"></span> 的时候， <span class="blank" data-id="s2-7" data-answer="突然"></span> 有人叫他的名字。外星人也 <span class="blank" data-id="s2-8" data-answer="突然"></span> 不见了。弟弟把眼睛 <span class="blank" data-id="s2-9" data-answer="张开"></span> ，原来，他在 <span class="blank" data-id="s2-10" data-answer="做梦"></span> 呢！</p>
+            </div>
+            <div class="word-bank" id="wordBank2"></div>
+        </div>
+
+        <!-- Bagian IV : dialog -->
+        <div class="section" id="bagian4">
+            <h2><i class="fas fa-comments zoo-emoji"></i> Bagian IV · Dialog</h2>
+            <div class="dialog-text" id="dialog-text">
+                <p>A：你看过熊猫吗？ B：看 <span class="blank" data-id="s4-1" data-answer="过"></span> 。你看，这是熊猫！</p>
+                <p>A：我弟弟说他见过 <span class="blank" data-id="s4-2" data-answer="外星人"></span> 。 B：真的吗？他们 <span class="blank" data-id="s4-3" data-answer="长"></span> 得怎么样？</p>
+                <p>A：他们长得跟我们不 <span class="blank" data-id="s4-4" data-answer="一样"></span> 他们的个子很高，有四只长长的手，两个短短的脚。</p>
+                <p>A：你吃过北京 <span class="blank" data-id="s4-5" data-answer="烤鸭"></span> 吗？ B：没吃过， <span class="blank" data-id="s4-6" data-answer="听说"></span> 很好吃。</p>
+            </div>
+            <div class="word-bank" id="wordBank4"></div>
+        </div>
+
+        <!-- tombol periksa total & feedback -->
+        <button class="check-btn" id="checkAll"><i class="fa-regular fa-circle-check"></i> Periksa Semua <i class="fa-regular fa-face-smile"></i></button>
+        <div id="feedbackMessage" class="feedback">✨ klik kata, lalu klik kotak ✨</div>
+        <footer><i class="fas fa-leaf"></i> petunjuk: pilih kata, lalu isi kotak. jawaban bisa diganti <i class="fas fa-leaf"></i></footer>
+    </div>
+
+    <script>
+        (function() {
+            // ======================== DATA KOSAKATA =====================
+            const baseWords1 = ["过", "北京", "熊猫", "烤鸭", "听说", "见", "长", "外星人", "一样", "当", "聊天儿", "突然", "张开", "做梦"];
+            const artiList = [
+                "1. Bertemu / melihat", "2. Tiba-tiba", "3. Alien", "4. Membuka", "5. Beijing",
+                "6. Bermimpi", "7. Bebek panggang", "8. Kata orang/dengar2", "9. ketika/saat", "10. mengobrol",
+                "11. Tampang/tumbuh", "12. Sama", "13. Pernah", "14. Panda"
+            ];
+            const jawaban1 = ["见", "突然", "外星人", "张开", "北京", "做梦", "烤鸭", "听说", "当", "聊天儿", "长", "一样", "过", "熊猫"];
+
+            const baseWords2 = ["聊天儿", "做梦", "长长", "见", "一样", "外星人", "突然", "短短", "突然", "张开"];
+            const baseWords4 = ["一样", "烤鸭", "过", "外星人", "听说", "长"];
+
+            // Acak urutan kata setiap refresh
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            const words1 = shuffleArray([...baseWords1]);
+            const words2 = shuffleArray([...baseWords2]);
+            const words4 = shuffleArray([...baseWords4]);
+
+            // ====================== STATE =====================
+            let selectedWord = null;
+            let selectedElement = null;
+
+            // ====================== RENDER SECTION I =====================
+            const matchingGrid = document.getElementById('matching-grid');
+            function renderBagian1() {
+                matchingGrid.innerHTML = '';
+                for (let i = 0; i < artiList.length; i++) {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'matching-item';
+                    itemDiv.innerHTML = `
+                        <span class="arti">${artiList[i]}</span>
+                        <span class="slot" data-part="1" data-slot-id="s1-${i}" data-answer="${jawaban1[i]}"></span>
+                    `;
+                    matchingGrid.appendChild(itemDiv);
+                }
+            }
+            renderBagian1();
+
+            // ====================== RENDER WORD BANKS =====================
+            function createWordBank(containerId, wordsArray) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                wordsArray.forEach(word => {
+                    const btn = document.createElement('div');
+                    btn.className = 'word-btn';
+                    btn.setAttribute('data-word', word);
+                    btn.innerHTML = `<i class="fa-regular fa-keyboard"></i> ${word}`;
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (selectedElement) selectedElement.classList.remove('selected');
+                        selectedWord = word;
+                        selectedElement = btn;
+                        btn.classList.add('selected');
+                    });
+                    container.appendChild(btn);
+                });
+            }
+            createWordBank('wordBank1', words1);
+            createWordBank('wordBank2', words2);
+            createWordBank('wordBank4', words4);
+
+            // ====================== FUNGSI ISI SLOT =====================
+            function attachSlotListeners() {
+                document.querySelectorAll('.slot[data-part="1"]').forEach(slot => {
+                    slot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!selectedWord) { alert('🐾 Pilih kata dulu!'); return; }
+                        slot.textContent = selectedWord;
+                        slot.classList.add('filled');
+                    });
+                });
+                document.querySelectorAll('.blank').forEach(blank => {
+                    blank.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!selectedWord) { alert('🐰 Pilih kata dulu!'); return; }
+                        blank.textContent = selectedWord;
+                        blank.classList.add('filled');
+                    });
+                });
+            }
+            attachSlotListeners();
+
+            // ====================== CANVAS CONFETTI =====================
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationFrame = null;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+
+            function createParticles(count) {
+                particles = [];
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height - canvas.height,
+                        size: Math.random() * 8 + 4,
+                        speedY: Math.random() * 5 + 3,
+                        speedX: (Math.random() - 0.5) * 2,
+                        color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                    });
+                }
+            }
+
+            function drawConfetti() {
+                if (!canvas.style.display || canvas.style.display === 'none') return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let stillAlive = false;
+                for (let p of particles) {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    if (p.y < canvas.height) stillAlive = true;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size / 2);
+                }
+                if (stillAlive) {
+                    animationFrame = requestAnimationFrame(drawConfetti);
+                } else {
+                    canvas.style.display = 'none';
+                    if (animationFrame) cancelAnimationFrame(animationFrame);
+                }
+            }
+
+            function startConfetti() {
+                resizeCanvas();
+                createParticles(120);
+                canvas.style.display = 'block';
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                animationFrame = requestAnimationFrame(drawConfetti);
+                // Hentikan setelah 5 detik
+                setTimeout(() => {
+                    canvas.style.display = 'none';
+                    if (animationFrame) cancelAnimationFrame(animationFrame);
+                }, 5000);
+            }
+
+            // ====================== AUDIO VICTORY (Web Audio API) =====================
+            function playVictoryTune() {
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().then(() => playMelody(audioCtx));
+                    } else {
+                        playMelody(audioCtx);
+                    }
+                } catch (e) { console.log('Web Audio not supported'); }
+            }
+
+            function playMelody(ctx) {
+                const now = ctx.currentTime;
+                const gainNode = ctx.createGain();
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.connect(ctx.destination);
+
+                // Nada-nada ceria: C5, E5, G5, C6
+                const freqs = [523.25, 659.25, 783.99, 1046.50];
+                let time = now;
+                freqs.forEach((f, i) => {
+                    const osc = ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.value = f;
+                    osc.connect(gainNode);
+                    osc.start(time + i * 0.15);
+                    osc.stop(time + i * 0.15 + 0.3);
+                });
+                // akord penutup
+                const oscChord = ctx.createOscillator();
+                oscChord.type = 'triangle';
+                oscChord.frequency.value = 523.25;
+                oscChord.connect(gainNode);
+                oscChord.start(time + 0.8);
+                oscChord.stop(time + 1.2);
+            }
+
+            // ====================== CEK JAWABAN + LAPORAN =====================
+            document.getElementById('checkAll').addEventListener('click', function() {
+                let totalBenar = 0;
+                let totalSlot = 0;
+
+                // Bagian I
+                const slots1 = document.querySelectorAll('.slot[data-part="1"]');
+                slots1.forEach(slot => {
+                    totalSlot++;
+                    const jawaban = slot.dataset.answer;
+                    const isi = slot.textContent.trim();
+                    if (isi !== '' && isi === jawaban) {
+                        totalBenar++;
+                        slot.style.background = '#c5f0b0';
+                        slot.style.border = '3px solid #3a8c2c';
+                    } else {
+                        slot.style.background = '#ffc6c6';
+                        slot.style.border = '3px solid #c73b3b';
+                    }
+                });
+
+                // Bagian II
+                const blanks2 = document.querySelectorAll('#story-text .blank');
+                blanks2.forEach(blank => {
+                    totalSlot++;
+                    const jawaban = blank.dataset.answer;
+                    const isi = blank.textContent.trim();
+                    if (isi !== '' && isi === jawaban) {
+                        totalBenar++;
+                        blank.style.background = '#c5f0b0';
+                        blank.style.border = '3px solid #3a8c2c';
+                    } else {
+                        blank.style.background = '#ffc6c6';
+                        blank.style.border = '3px solid #c73b3b';
+                    }
+                });
+
+                // Bagian IV
+                const blanks4 = document.querySelectorAll('#dialog-text .blank');
+                blanks4.forEach(blank => {
+                    totalSlot++;
+                    const jawaban = blank.dataset.answer;
+                    const isi = blank.textContent.trim();
+                    if (isi !== '' && isi === jawaban) {
+                        totalBenar++;
+                        blank.style.background = '#c5f0b0';
+                        blank.style.border = '3px solid #3a8c2c';
+                    } else {
+                        blank.style.background = '#ffc6c6';
+                        blank.style.border = '3px solid #c73b3b';
+                    }
+                });
+
+                const totalSalah = totalSlot - totalBenar;
+                const persen = ((totalBenar / totalSlot) * 100).toFixed(2);
+                const feedback = document.getElementById('feedbackMessage');
+                let feedbackHtml = `🦊 Benar: ${totalBenar} | Salah: ${totalSalah} | Skor: ${persen}% 🐨`;
+
+                // Jika 100%, tambahkan 真棒 + animasi + suara
+                if (totalBenar === totalSlot && totalSlot > 0) {
+                    feedbackHtml += ` <span class="zhenbang">你真棒!</span>`;
+                    startConfetti();
+                    playVictoryTune();
+                    feedback.style.background = '#b8d9a6';
+                } else {
+                    feedback.style.background = '#ffd5b5';
+                }
+
+                feedback.innerHTML = feedbackHtml;
+            });
+
+            // klik di luar untuk membatalkan pilihan
+            document.getElementById('mainContainer').addEventListener('click', (e) => {
+                if (!e.target.classList.contains('word-btn')) {
+                    if (selectedElement) {
+                        selectedElement.classList.remove('selected');
+                        selectedElement = null;
+                        selectedWord = null;
+                    }
+                }
+            });
+
+            // ====================== PROTEKSI =====================
+            document.addEventListener('keydown', function(e) {
+                const key = e.key.toLowerCase();
+                if ( e.key === 'PrintScreen' || 
+                    (e.ctrlKey && (key === 'c' || key === 'x' || key === 'v' || key === 's' || key === 'p')) ||
+                    (e.ctrlKey && e.shiftKey && key === 'i') || e.key === 'F12' ) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+            document.addEventListener('copy', e => e.preventDefault());
+            document.addEventListener('cut', e => e.preventDefault());
+            document.addEventListener('paste', e => e.preventDefault());
+            document.addEventListener('dragstart', e => e.preventDefault());
+        })();
+    </script>
+</body>
+</html>
